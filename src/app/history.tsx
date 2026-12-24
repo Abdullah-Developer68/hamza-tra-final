@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { api } from '@/lib/api';
 import { confirm } from '@/lib/confirm';
 import type { Check } from '@/shared/types';
-import { Button, ErrorText, Failed, Loading, Message, ProductRow, Screen, Txt, VerdictPill } from '@/ui/kit';
+import { Button, ErrorText, Failed, Grid, Loading, Message, ProductRow, Screen, Txt, VerdictPill } from '@/ui/kit';
 
 const dayLabel = (iso: string) => {
   const date = new Date(iso);
@@ -30,22 +30,43 @@ export default function History() {
   }
 
   return (
-    <Screen back title="History">
-      {history.isPending ? <Loading /> : history.error ? <Failed error={history.error} retry={() => history.refetch()} /> : groups.size ? (
+    <Screen wide back title="History">
+      {history.isPending ? (
+        <Loading />
+      ) : history.error ? (
+        <Failed error={history.error} retry={() => history.refetch()} />
+      ) : groups.size ? (
         <>
           {[...groups].map(([day, items]) => (
             <View key={day} style={{ gap: 10 }}>
               <Txt kind="heading">{day}</Txt>
-              {items.map((c) => (
-                <ProductRow key={c.id} product={c.product} onPress={() => router.push(`/product/${c.product.id}`)} below={<VerdictPill verdict={c.verdict} score={c.score} />} />
-              ))}
+              <Grid>
+                {items.map((c) => (
+                  <ProductRow
+                    key={c.id}
+                    product={c.product}
+                    onPress={() => router.push(`/product/${c.product.id}`)}
+                    below={<VerdictPill verdict={c.verdict} score={c.score} />}
+                  />
+                ))}
+              </Grid>
             </View>
           ))}
           <ErrorText>{clear.error?.message}</ErrorText>
-          <Button title="Clear history" kind="danger" busy={clear.isPending} onPress={() => confirm('Clear your history?', 'This removes every past check. Saved products stay.', 'Clear history', () => clear.mutate())} />
+          <Button
+            title="Clear history"
+            kind="danger"
+            busy={clear.isPending}
+            onPress={() => confirm('Clear your history?', 'This removes every past check. Saved products stay.', 'Clear history', () => clear.mutate())}
+          />
         </>
       ) : (
-        <Message icon="history" title="No checks yet" body="Every product you check is kept here." action={<Button title="Scan a product" onPress={() => router.push('/scan')} />} />
+        <Message
+          icon="history"
+          title="No checks yet"
+          body="Every product you check is kept here."
+          action={<Button title="Scan a product" onPress={() => router.push('/scan')} />}
+        />
       )}
     </Screen>
   );

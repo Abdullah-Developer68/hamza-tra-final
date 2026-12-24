@@ -50,6 +50,19 @@ test('sign-in accepts the right password only', async () => {
   assert.equal((await call('POST', '/auth/sign-in', { body: { email, password } })).status, 200);
 });
 
+test('demo sign-in opens a ready-made account that no password can open', async () => {
+  const [first, second] = await Promise.all([call('POST', '/auth/demo'), call('POST', '/auth/demo')]);
+  assert.equal(first.status, 200);
+  assert.equal(second.status, 200);
+  tokens.demo = first.data.token;
+  const me = (await call('GET', '/me', { as: 'demo' })).data;
+  assert.equal(me.user.email, 'demo@example.com');
+  assert.ok(me.profile, 'demo skips onboarding');
+  assert.equal((await call('POST', '/auth/sign-up', { body: { ...account('x'), email: 'Demo@Example.com' } })).status, 409);
+  assert.equal((await call('POST', '/auth/sign-in', { body: { email: 'demo@example.com', password: 'demo' } })).status, 401);
+  await call('POST', '/auth/sign-out', { as: 'demo' });
+});
+
 test('every private route rejects anonymous requests', async () => {
   const id = '00000000-0000-4000-8000-000000000000';
   const routes = [

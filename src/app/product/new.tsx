@@ -27,7 +27,8 @@ export default function NewProduct() {
 
   return (
     <Screen
-      back title="Check an ingredient list"
+      back
+      title="Check an ingredient list"
       footer={
         <>
           <ErrorText>{create.error?.message}</ErrorText>
@@ -39,11 +40,17 @@ export default function NewProduct() {
       <View style={{ gap: 8 }}>
         <Txt kind="label">Type</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
-          {CATEGORY_KEYS.map((key) => <Chip key={key} role="radio" label={CATEGORIES[key]} selected={category === key} onPress={() => setCategory(key)} />)}
+          {CATEGORY_KEYS.map((key) => (
+            <Chip key={key} role="radio" label={CATEGORIES[key]} selected={category === key} onPress={() => setCategory(key)} />
+          ))}
         </View>
       </View>
       <Field
-        label="Ingredients" multiline value={ingredientsText} onChangeText={setIngredients} autoCorrect={false}
+        label="Ingredients"
+        multiline
+        value={ingredientsText}
+        onChangeText={setIngredients}
+        autoCorrect={false}
         placeholder="Aqua, Glycerin, Niacinamide, ..."
         hint={found > 1 ? `${found} ingredients found` : 'Copy them from the packaging or the brand’s website, separated by commas'}
       />

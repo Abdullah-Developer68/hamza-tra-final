@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { api } from '@/lib/api';
 import { CONCERN_KEYS, CONCERNS, SENSITIVITIES, SENSITIVITY_KEYS, SKIN_TYPE_KEYS, SKIN_TYPES } from '@/shared/constants';
 import type { Me, SkinProfile } from '@/shared/types';
-import { Button, Chip, ErrorText, Field, Icon, Txt } from './kit';
+import { Button, Chip, ErrorText, Field, Grid, Icon, Txt } from './kit';
 import { color } from './theme';
 
 type Draft = Omit<SkinProfile, 'skinType'> & { skinType: SkinProfile['skinType'] | null };
@@ -19,7 +19,10 @@ export function useProfileForm(initial: SkinProfile | null, onSaved?: () => void
   const [pending, setPending] = useState('');
   const withPending = (d: Draft): Draft => {
     // Someone who types an ingredient and goes straight to Save still expects it to count.
-    const extra = pending.split(',').map((p) => p.trim()).filter((p) => p.length > 1);
+    const extra = pending
+      .split(',')
+      .map((p) => p.trim())
+      .filter((p) => p.length > 1);
     return extra.length ? { ...d, customSensitivities: [...new Set([...d.customSensitivities, ...extra])] } : d;
   };
   const save = useMutation({
@@ -42,31 +45,40 @@ export function useProfileForm(initial: SkinProfile | null, onSaved?: () => void
 type Form = ReturnType<typeof useProfileForm>;
 
 export const SkinTypeSection = ({ form }: { form: Form }) => (
-  <View style={{ gap: 10 }} accessibilityRole="radiogroup">
-    {SKIN_TYPE_KEYS.map((key) => {
-      const selected = form.draft.skinType === key;
-      return (
-        <Pressable
-          key={key} accessibilityRole="radio" accessibilityState={{ checked: selected }}
-          onPress={() => form.setDraft((d) => ({ ...d, skinType: key }))}
-          style={[s.option, selected && { borderColor: color.teal, backgroundColor: color.mint }]}>
-          <View style={{ flex: 1 }}>
-            <Txt kind="strong">{SKIN_TYPES[key].label}</Txt>
-            <Txt kind="small">{SKIN_TYPES[key].hint}</Txt>
-          </View>
-          <View style={[s.dot, selected && { backgroundColor: color.teal, borderColor: color.teal }]}>
-            {selected ? <Icon name="check" size={14} tint="#FFFFFF" /> : null}
-          </View>
-        </Pressable>
-      );
-    })}
+  <View accessibilityRole="radiogroup">
+    <Grid>
+      {SKIN_TYPE_KEYS.map((key) => {
+        const selected = form.draft.skinType === key;
+        return (
+          <Pressable
+            key={key}
+            accessibilityRole="radio"
+            aria-checked={selected}
+            onPress={() => form.setDraft((d) => ({ ...d, skinType: key }))}
+            style={[s.option, selected && { borderColor: color.teal, backgroundColor: color.mint }]}>
+            <View style={{ flex: 1 }}>
+              <Txt kind="strong">{SKIN_TYPES[key].label}</Txt>
+              <Txt kind="small">{SKIN_TYPES[key].hint}</Txt>
+            </View>
+            <View style={[s.dot, selected && { backgroundColor: color.teal, borderColor: color.teal }]}>
+              {selected ? <Icon name="check" size={14} tint="#FFFFFF" /> : null}
+            </View>
+          </Pressable>
+        );
+      })}
+    </Grid>
   </View>
 );
 
 export const ConcernSection = ({ form }: { form: Form }) => (
   <View style={s.wrap}>
     {CONCERN_KEYS.map((key) => (
-      <Chip key={key} label={CONCERNS[key]} selected={form.draft.concerns.includes(key)} onPress={() => form.setDraft((d) => ({ ...d, concerns: toggle(d.concerns, key) }))} />
+      <Chip
+        key={key}
+        label={CONCERNS[key]}
+        selected={form.draft.concerns.includes(key)}
+        onPress={() => form.setDraft((d) => ({ ...d, concerns: toggle(d.concerns, key) }))}
+      />
     ))}
   </View>
 );
@@ -80,7 +92,9 @@ export function SensitivitySection({ form }: { form: Form }) {
           const selected = draft.sensitivities.includes(key);
           return (
             <Pressable
-              key={key} accessibilityRole="checkbox" accessibilityState={{ checked: selected }}
+              key={key}
+              accessibilityRole="checkbox"
+              aria-checked={selected}
               onPress={() => setDraft((d) => ({ ...d, sensitivities: toggle(d.sensitivities, key) }))}
               style={[s.item, i > 0 && { borderTopWidth: 1, borderTopColor: color.line }, selected && { backgroundColor: color.mint }]}>
               <View style={{ flex: 1 }}>
@@ -95,17 +109,28 @@ export function SensitivitySection({ form }: { form: Form }) {
         })}
       </View>
       <Field
-        label="Anything else?" hint="Type an ingredient name as it appears on labels" placeholder="For example, Squalane"
-        value={form.pending} onChangeText={form.setPending} onSubmitEditing={form.addPending} autoCapitalize="words" returnKeyType="done"
+        label="Anything else?"
+        hint="Type an ingredient name as it appears on labels"
+        placeholder="For example, Squalane"
+        value={form.pending}
+        onChangeText={form.setPending}
+        onSubmitEditing={form.addPending}
+        autoCapitalize="words"
+        returnKeyType="done"
       />
       {form.pending.trim().length > 1 ? <Button title={`Add ${form.pending.trim()}`} kind="secondary" icon="add" onPress={form.addPending} /> : null}
       {draft.customSensitivities.length ? (
         <View style={s.wrap}>
           {draft.customSensitivities.map((name) => (
             <Pressable
-              key={name} accessibilityRole="button" accessibilityLabel={`Remove ${name}`} style={s.tag}
+              key={name}
+              accessibilityRole="button"
+              accessibilityLabel={`Remove ${name}`}
+              style={s.tag}
               onPress={() => setDraft((d) => ({ ...d, customSensitivities: d.customSensitivities.filter((c) => c !== name) }))}>
-              <Txt kind="label" tint={color.forest}>{name}</Txt>
+              <Txt kind="label" tint={color.forest}>
+                {name}
+              </Txt>
               <Icon name="close" size={16} tint={color.forest} />
             </Pressable>
           ))}
@@ -123,7 +148,16 @@ export const SaveButton = ({ form, title }: { form: Form; title: string }) => (
 );
 
 const s = StyleSheet.create({
-  option: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: color.card, borderWidth: 1, borderColor: color.line, borderRadius: 16, padding: 14 },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: color.card,
+    borderWidth: 1,
+    borderColor: color.line,
+    borderRadius: 16,
+    padding: 14,
+  },
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: '#A9B3AC', alignItems: 'center', justifyContent: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   list: { backgroundColor: color.card, borderRadius: 16, borderWidth: 1, borderColor: color.line, overflow: 'hidden' },

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { createSession, hashPassword } from '@/server/auth';
+import { DEMO_EMAIL } from '@/server/demo';
 import { getDb, users } from '@/server/db';
 import { HttpError, rateLimit, readBody, route } from '@/server/http';
 
@@ -12,6 +13,7 @@ const Body = z.object({
 
 export const POST = route(async (request) => {
   const { name, email, password } = await readBody(request, Body);
+  if (email === DEMO_EMAIL) throw new HttpError(409, 'An account with this email already exists. Sign in instead.');
   rateLimit(`sign-up:${email}`, 5, 15 * 60_000);
   const [user] = await getDb()
     .insert(users)

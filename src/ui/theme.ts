@@ -26,6 +26,7 @@ export const font = {
 } as const;
 
 export const MAX_WIDTH = 620;
+export const WIDE_WIDTH = 1080;
 
 type Tone = { label: string; fg: string; bg: string };
 export const verdictTone: Record<Verdict, Tone> = {

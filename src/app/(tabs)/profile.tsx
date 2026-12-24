@@ -44,8 +44,17 @@ export default function Profile() {
       <Button title="How scoring works" kind="secondary" onPress={() => router.push('/about')} />
       <Button title="Sign out" kind="secondary" onPress={end} />
       <Button
-        title="Delete account" kind="danger" busy={remove.isPending}
-        onPress={() => confirm('Delete your account?', 'Your skin profile, history, saved products and products you added will be permanently removed.', 'Delete account', () => remove.mutate())}
+        title="Delete account"
+        kind="danger"
+        busy={remove.isPending}
+        onPress={() =>
+          confirm(
+            'Delete your account?',
+            'Your skin profile, history, saved products and products you added will be permanently removed.',
+            'Delete account',
+            () => remove.mutate(),
+          )
+        }
       />
       <ErrorText>{remove.error?.message}</ErrorText>
       <Txt kind="small">{DISCLAIMER}</Txt>

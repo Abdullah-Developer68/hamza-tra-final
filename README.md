@@ -16,6 +16,8 @@ npm start
 Press `w` for the web version, or scan the QR code with Expo Go. The phone and computer must be on the same Wi-Fi.
 The API runs inside the same dev server, so there is no separate backend to start.
 
+**Demo account:** tap **Try the demo account** on the welcome or sign-in screen. It opens a normal account with sample data, no password needed. Everyone who uses it shares the same account, so do not put personal details in it. To reset it, delete the account from its Profile screen: the next tap creates a fresh one. To switch the feature off, delete `src/app/api/auth/demo+api.ts` and the `<DemoButton />` lines in `src/app/welcome.tsx` and `src/ui/auth-form.tsx`.
+
 | Command | What it does |
 |---|---|
 | `npm run db:generate` | Create a migration after editing `src/server/db/schema.ts` |

@@ -40,7 +40,11 @@ export default function RootLayout() {
 
 function Navigator() {
   const [fontsLoaded, fontError] = useFonts({
-    Sora_600SemiBold, Sora_700Bold, IBMPlexSans_400Regular, IBMPlexSans_500Medium, IBMPlexSans_600SemiBold,
+    Sora_600SemiBold,
+    Sora_700Bold,
+    IBMPlexSans_400Regular,
+    IBMPlexSans_500Medium,
+    IBMPlexSans_600SemiBold,
   });
   const { ready, signedIn, end } = useSession();
   const me = useMe();
