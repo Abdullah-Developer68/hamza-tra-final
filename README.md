@@ -1,56 +1,71 @@
-# Welcome to your Expo app 👋
+# DermaWise AI
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Scan or search a skincare product and see how its ingredients fit your skin before you buy it.
 
-## Get started
+**Stack:** TypeScript, React Native with Expo (SDK 58), Expo Router API routes, PostgreSQL on Supabase, Drizzle ORM.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env     # add your Supabase connection string (already done on the original machine)
+npm run db:setup         # create tables, load ingredients and the starter catalog
+npm start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Press `w` for the web version, or scan the QR code with Expo Go. The phone and computer must be on the same Wi-Fi.
+The API runs inside the same dev server, so there is no separate backend to start.
 
-### Other setup steps
+| Command | What it does |
+|---|---|
+| `npm run db:generate` | Create a migration after editing `src/server/db/schema.ts` |
+| `npm run db:migrate` / `db:seed` | Apply migrations / load data (safe to repeat) |
+| `npm test` | Scoring engine tests, no server needed |
+| `npm run test:api` | End-to-end API tests against a running server. Creates and deletes its own accounts |
+| `npm run typecheck` / `npm run lint` | Static checks |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## How it works
 
-## Learn more
+1. A barcode or search looks in our `products` table first, then in [Open Beauty Facts](https://world.openbeautyfacts.org), and keeps what it finds.
+2. `src/shared/parse.ts` splits the label into ingredients. `src/shared/analyze.ts` matches them to the `ingredients` table and scores them against the user's skin profile.
+3. A declared sensitivity always gives **Avoid**. If fewer than 40% of ingredients are recognized, there is no score.
 
-To learn more about developing your project with Expo, look at the following resources:
+Fixed rules decide every result, so the same input always gives the same output and each score lists its steps.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### The AI part is optional
 
-## Join the community
+**Explain this result** works without any key, using text built from the findings. To have Claude write it instead, add `ANTHROPIC_API_KEY` to `.env` and restart. It is a paid API, called only when someone taps the button, and results are cached. The app tells users that their skin type, goals and ingredients to avoid are sent to Anthropic. Name and email are not. AI cannot change a verdict. The model used (`claude-opus-5-6`) requires 30-day data retention.
 
-Join our community of developers creating universal apps.
+## Where things are
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```
+src/app/          Screens. src/app/api/ holds the API routes
+src/server/       Database, auth, product lookup, explanations (never bundled into the app)
+src/shared/       Scoring engine, label parser, shared types
+src/ui/, src/lib/ Components, session and API client
+drizzle/          SQL migrations
+```
+
+## Security
+
+- `DATABASE_URL` and `ANTHROPIC_API_KEY` are only read on the server. `.env` is git-ignored. Never prefix them with `EXPO_PUBLIC_`.
+- Every table has row level security on with no policies, so Supabase's public REST API cannot read them.
+- Passwords are hashed with scrypt. Session tokens are stored hashed and expire after 30 days.
+- Rate limits are held in memory, which suits one server. Use a shared store if you run several.
+- There is no email verification or password reset yet. Both need an email provider.
+
+## Deploy
+
+```bash
+npx expo export --platform web   # website and API in dist/
+npx expo serve                   # try the production build locally
+npx eas-cli@latest deploy        # or host it elsewhere, see the Expo Router docs
+```
+
+Set `DATABASE_URL` on the host, ideally in a region near your Supabase project. For store builds, also set the deployed address as `origin` in the `expo-router` plugin in `app.json`, so the phone app can find the API.
+
+## Before real users
+
+The ingredient notes in `src/server/data/ingredients.ts` are a starter set written from general knowledge. Have a qualified skincare professional review them. DermaWise supports informed decisions and does not replace a dermatologist.
+
+Product data © Open Beauty Facts contributors, [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
